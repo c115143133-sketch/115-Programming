@@ -1,0 +1,68 @@
+對話紀錄
+========
+
+說明：以下依序記錄本次工作階段中可見的使用者訊息與助理回覆。Notebook 附件以檔案路徑標示，不重複貼入附件中的大量 JSON 內容。
+
+[使用者]
+在 @mediapipe example/handcheck.ipynb 新增一個 text cell 和 code cell。
+在 code cell 中，使用新版的 MediaPipe 進行手勢偵測。當偵測到手勢時，在畫面的左下角顯示什麼手勢；若沒有偵測到時，就秀出無手勢。
+在 text cell 中，使用繁體中文，說明 code cell 中程式碼的重點。使用表格加圖示展示 MediaPipe 所能辨識的手勢有哪些。
+附件：mediapipe example/handcheck.ipynb
+
+[助理]
+已在 `mediapipe example/handcheck.ipynb` 新增一個 Markdown 說明 cell 和一個程式碼 cell。
+
+程式使用新版 MediaPipe Tasks `GestureRecognizer`，辨識手勢並在畫面左下角顯示繁體中文；沒有手勢或信心分數不足時顯示「無手勢」。說明 cell 以表格和圖示列出模型支援的七種手勢及 `None` 類別。
+
+已確認 Notebook JSON 與程式碼語法有效，並成功初始化 MediaPipe 手勢辨識器。尚未實際測試攝影機畫面。
+
+[使用者]
+在 @mediapipe example/handcheck.ipynb 中新增一個 code cell 及 text cell，
+我要完成一個使用手勢辨識，操作 YouTube 的功能。
+假設畫面中已經在 Chrome 中開啟 YouTube 了，
+當我比出 iloveyou 的手勢時，就開始控制 YouTube，下次再比出 iloveyou 時，就取消控制。
+在控制時，若我比出 pointing up 那就送一個 k 鍵給 YouTube（播放時，就暫停。暫停時，就播放）
+若我比出 thumb up 就向前快轉，若比出 thumb down 就向後快轉。
+在畫面的左下角顯示目前偵測到的手勢。
+附件：mediapipe example/handcheck.ipynb
+
+[助理（工作說明）]
+我會在既有手勢辨識範例後再加一組獨立的說明與程式碼：用「我愛你」手勢切換控制模式，並以穩定手勢觸發 YouTube 快捷鍵，避免手勢持續被辨識時重複送出。
+
+[助理]
+已在 `mediapipe example/handcheck.ipynb` 新增 YouTube 手勢控制的說明與程式碼各一個 cell。
+
+- 🤟「我愛你」切換控制模式。
+- 控制啟用時，☝️送出 `K` 播放／暫停、👍送出 `L` 快轉 10 秒、👎送出 `J` 倒轉 10 秒。
+- 每個穩定手勢只觸發一次；左下角顯示目前手勢、控制模式及操作回饋。
+- 程式會尋找 YouTube 視窗；若它位於 Chrome 背景分頁，也會循序尋找。執行前請依說明安裝套件，並先點一下 YouTube 播放器以啟用快捷鍵。
+
+已確認 Notebook JSON、程式碼語法及相關套件匯入正常；尚未實際測試攝影機辨識或對 YouTube 發送快捷鍵。
+
+[使用者]
+幫我用 global 指定 github user.name "lilian"，user.email c115143133@nkust.edu.tw。
+
+[助理]
+已設定 Git 全域身分：
+
+- `user.name`: `lilian`
+- `user.email`: `c115143133@nkust.edu.tw`
+
+[使用者]
+把目前 repo 中的程式 commit 到版控中，加上適當的訊息。之後推送至雲端。
+
+[助理（工作說明）]
+我先檢查目前分支、變更內容與遠端設定，確認要提交的檔案範圍；模型檔看起來是未追蹤的二進位檔，我會先確認它們是否應包含，再進行提交與推送。
+
+[助理]
+已提交並推送至 GitHub 的 `main` 分支。
+
+- Commit：`e272d5f` — `新增 MediaPipe 手勢辨識與 YouTube 控制範例`
+- 提交檔案：`mediapipe example/handcheck.ipynb`
+- 兩個模型檔（`gesture_recognizer.task`、`hand_landmarker.task`）仍為未追蹤檔案，未提交；Notebook 會在缺少模型時自動下載。
+
+[使用者]
+幫我把所有對話紀錄存文字檔。
+
+[助理]
+已將本次對話整理並儲存至 repo 根目錄的 `對話紀錄.txt`。附件內容以檔案路徑註記，未重複列印 Notebook JSON。
