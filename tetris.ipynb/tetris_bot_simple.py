@@ -1,5 +1,8 @@
 """
-俄羅斯方塊 bot：從畫面、試算到按鍵的教學範例。
+俄羅斯方塊 Bot：畫面辨識、落點試算與自動遊玩
+================================================
+
+從遊戲畫面辨識盤面與 NEXT，試算落點後以按鍵控制遊戲。
 使用方式 python tetris_bot_simple.py --check 先檢查座標與辨識 NEXT
 使用方式 python tetris_bot_simple.py --play 讓 bot 自動玩遊戲
 """
@@ -12,11 +15,11 @@ import pyautogui
 
 # 先用 capture_coordinates.py 量好，再填入自己的螢幕座標。
 # 左上、右上都是盤面「內側」邊界；格子高度依照盤面寬度推算。
-BOARD_TOP_LEFT = (1437, 229)# 例如 (246, 233)
-BOARD_TOP_RIGHT = (1753, 229)# 例如 (556, 233)
+BOARD_TOP_LEFT = (1436, 236)# 例如 (246, 233)
+BOARD_TOP_RIGHT = (1753, 236)# 例如 (556, 233)
 # 框住 NEXT 最上面的一塊，不要包含第二塊。
-NEXT_TOP_LEFT = (1768, 295)
-NEXT_BOTTOM_RIGHT = (1827, 332)
+NEXT_TOP_LEFT = (1775, 299)
+NEXT_BOTTOM_RIGHT = (1827, 337)
 
 ROWS, COLS = 20, 10
 START_DELAY = 5            # 切回遊戲的時間
