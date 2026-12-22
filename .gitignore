@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Course dataset and generated artifacts (do not redistribute)
+final/images/
+final/features.csv
+final/submission.zip
+final/pose_landmarker_lite.task
