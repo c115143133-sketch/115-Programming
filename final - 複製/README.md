@@ -37,8 +37,8 @@ python -m pip install streamlit  # 若此環境尚未安裝 Streamlit
 python -m streamlit run app.py
 ```
 
-介面可上傳 JPG/PNG，或選取圖庫 JPG；若 `student/images` 不存在，會改用專案的 `images` 資料夾。`app.py` 僅供本機介面使用，不會加入 PoseRank 的 `submission.zip`。
+介面可上傳 JPG/PNG，或選取圖庫 JPG；圖庫依序使用 `student/images`、專案 `images`，以及倉庫中的 `final-1/images`。`app.py` 僅供本機／雲端介面使用，不會加入 PoseRank 的 `submission.zip`。
 
 ## Streamlit Community Cloud
 
-部署前需將此專案的 `app.py`、`query.py`、`features.csv`、`pose_landmarker_lite.task` 與已獲公開授權的 `images/*.jpg` 提交至 GitHub。建立 Streamlit Community Cloud app 時，選擇 Python 3.13，Main file path 設為 `final - 複製/app.py`；相依套件由本資料夾的 `requirements.txt` 安裝。圖庫約 501 MiB，建議以 Git LFS 管理。
+在 Streamlit Community Cloud 建立 app 時，選擇 Python 3.13、Main file path `final - 複製/app.py`；相依套件由同資料夾的 `requirements.txt` 安裝。雲端會使用倉庫內已公開授權的 `final-1/images` 作為圖庫。

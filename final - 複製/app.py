@@ -14,6 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent
 FEATURES_CSV = BASE_DIR / "features.csv"
 STUDENT_IMAGES = BASE_DIR / "student" / "images"
 FALLBACK_IMAGES = BASE_DIR / "images"
+REPOSITORY_IMAGES = BASE_DIR.parent / "final-1" / "images"
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 st.set_page_config(page_title="PoseRank 3D 姿勢檢索", page_icon="🧘", layout="wide")
@@ -61,6 +62,8 @@ def resolve_image_dir() -> tuple[Path | None, str]:
         return STUDENT_IMAGES, "student/images"
     if FALLBACK_IMAGES.is_dir():
         return FALLBACK_IMAGES, "images（student/images 不存在，使用專案圖庫）"
+    if REPOSITORY_IMAGES.is_dir():
+        return REPOSITORY_IMAGES, "final-1/images（部署用圖庫）"
     return None, "找不到 student/images 或 images 圖庫"
 
 
