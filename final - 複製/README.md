@@ -21,8 +21,24 @@ uv run --python 3.12 preprocessing.py "D:\student\images"
 uv run --python 3.12 query.py "D:\query.jpg"
 ```
 
-preprocessing.py 會讀取指定資料夾下的 JPG，以 33 個點的 x、y 座標建立 features.csv。未偵測到人體的照片仍保留檔名，座標留白。重新執行會覆寫 features.csv 和 submission.zip。
+preprocessing.py 會讀取指定資料夾下的 JPG，以 33 個 3D world landmarks 與 33 個信心值建立 133 欄的 features.csv。未偵測到人體的照片仍保留檔名，特徵留白。重新執行會覆寫 features.csv 和 submission.zip。
 
-query.py 讀取一張查詢圖片，取 66 個座標值，計算歐氏距離並列出最接近的 45 個檔名。查詢圖片偵測不到人體時回傳空串列。這個版本沒有另外判斷圖庫是否有相同姿勢。
+query.py 讀取查詢圖片並擷取 3D 骨架，以關節位置、關節角度及骨段方向檢索，最多回傳 TOP_K（目前 42）個檔名。查詢圖片偵測不到人體時回傳空串列。
 
 修改 query.py 後，記得把新版本與 features.csv 重新打包。別把整個教材包、模型或圖片傳到評測網站。若改變特徵格式，請重新執行前處理。
+
+## Streamlit 使用者介面
+
+在 Miniconda Prompt（或已初始化 Conda 的終端機）中，於此資料夾執行：
+
+```powershell
+conda activate iem_python
+python -m pip install streamlit  # 若此環境尚未安裝 Streamlit
+python -m streamlit run app.py
+```
+
+介面可上傳 JPG/PNG，或選取圖庫 JPG；若 `student/images` 不存在，會改用專案的 `images` 資料夾。`app.py` 僅供本機介面使用，不會加入 PoseRank 的 `submission.zip`。
+
+## Streamlit Community Cloud
+
+部署前需將此專案的 `app.py`、`query.py`、`features.csv`、`pose_landmarker_lite.task` 與已獲公開授權的 `images/*.jpg` 提交至 GitHub。建立 Streamlit Community Cloud app 時，選擇 Python 3.13，Main file path 設為 `final - 複製/app.py`；相依套件由本資料夾的 `requirements.txt` 安裝。圖庫約 501 MiB，建議以 Git LFS 管理。

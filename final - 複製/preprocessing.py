@@ -1,4 +1,4 @@
-"""讀取學生圖庫，每張圖寫一列，並產生 OJ 上傳檔。"""
+"""離線建庫腳本：輸出 133 欄 (filename + 33*xyz + 33*v) 的 features.csv 與 submission.zip。"""
 import csv
 import sys
 from pathlib import Path
@@ -6,36 +6,44 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from query import get_pose
 
-HERE = Path(__file__).resolve().parent
-IMAGES = HERE / "images"
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_IMAGES = BASE_DIR / "student" / "images"
 
 
-def preprocess(folder):
+def build_bank(folder: Path):
     images = sorted(folder.glob("*.jpg"))
     if not images:
-        raise SystemExit(f"找不到 JPG 圖片，請確認資料夾：{folder}")
+        raise SystemExit(f"找不到 JPG 圖片：{folder}")
 
-    columns = ["filename"]
+    header = ["filename"]
     for i in range(33):
-        columns.extend([f"x{i}", f"y{i}"])
+        header.extend([f"x{i}", f"y{i}", f"z{i}"])
+    for i in range(33):
+        header.append(f"v{i}")
 
     missing = 0
-    with open(HERE / "features.csv", "w", encoding="utf-8", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(columns)
-        for count, image in enumerate(images, 1):
-            vector = get_pose(image)
-            if not vector:
+    out_csv = BASE_DIR / "features.csv"
+    with open(out_csv, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(header)
+        for idx, img in enumerate(images, 1):
+            vec = get_pose(img)
+            if not vec or len(vec) != 132:
                 missing += 1
-                vector = [""] * 66
-            writer.writerow([image.name] + vector)
-            if count % 250 == 0 or count == len(images):
-                print(f"{count}/{len(images)}，未偵測到人體 {missing} 張", flush=True)
+                row = [""] * 132
+            else:
+                row = [f"{v:.6f}" for v in vec]
+            writer.writerow([img.name] + row)
+            if idx % 250 == 0 or idx == len(images):
+                print(f"{idx}/{len(images)}，未偵測到人體 {missing} 張", flush=True)
 
-    with ZipFile(HERE / "submission.zip", "w", ZIP_DEFLATED) as package:
-        package.write(HERE / "query.py", "query.py")
-        package.write(HERE / "features.csv", "features.csv")
+    out_zip = BASE_DIR / "submission.zip"
+    with ZipFile(out_zip, "w", ZIP_DEFLATED) as z:
+        z.write(BASE_DIR / "query.py", "query.py")
+        z.write(out_csv, "features.csv")
+    print(f"已完成：{out_csv} 與 {out_zip}", flush=True)
 
 
 if __name__ == "__main__":
-    preprocess(Path(sys.argv[1]) if len(sys.argv) > 1 else IMAGES)
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_IMAGES
+    build_bank(target)

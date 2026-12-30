@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PoseRank 3D 骨架姿勢檢索</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --card: #162032;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); }
+    header { padding: 18px 28px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    header h1 { margin: 0; font-size: 20px; }
+    .status { font-size: 13px; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px 28px; max-width: 1480px; margin: 0 auto; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type="file"], select, button { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 9px 10px; font-size: 14px; }
+    button.primary { background: var(--accent); color: #062033; font-weight: 700; border: none; cursor: pointer; padding: 11px; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .preview-box { margin-top: 12px; border: 1px dashed var(--border); border-radius: 10px; padding: 10px; text-align: center; background: var(--card); }
+    .preview-box img { max-width: 100%; max-height: 260px; border-radius: 8px; object-fit: contain; }
+    .grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #0b1120; }
+    .meta { padding: 8px 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
+    .filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+    .dist { color: var(--accent); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .msg { padding: 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); color: var(--muted); margin-bottom: 14px; }
+    .err { border-color: #ef4444; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PoseRank 3D 骨架姿勢檢索介面</h1>
+    <div class="status" id="statusBar">載入狀態中...</div>
+  </header>
+  <main class="layout">
+    <aside class="panel">
+      <div class="field">
+        <label for="fileInput">上傳查詢圖片 (JPG / PNG)</label>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" />
+      </div>
+      <div class="field">
+        <label for="sampleSelect">或從圖庫抽一張測試</label>
+        <select id="sampleSelect"><option value="">（不使用範例）</option></select>
+      </div>
+      <div class="field">
+        <label for="topKRange">顯示筆數 Top-K：<strong id="topKVal">12</strong></label>
+        <input id="topKRange" type="range" min="1" max="42" value="12" />
+      </div>
+      <div class="field">
+        <label for="colsSelect">每列縮圖張數</label>
+        <select id="colsSelect">
+          <option value="3">3 張</option>
+          <option value="4" selected>4 張</option>
+          <option value="6">6 張</option>
+        </select>
+      </div>
+      <button class="primary" id="searchBtn">開始搜尋相似姿勢</button>
+      <div class="preview-box">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">查詢圖片預覽</div>
+        <img id="previewImg" alt="預覽圖" style="display:none;" />
+        <div id="previewHint" style="font-size:13px;color:var(--muted);">尚未選擇圖片</div>
+      </div>
+    </aside>
+    <section class="panel">
+      <h2 style="margin:0 0 14px 0;font-size:17px;">檢索結果</h2>
+      <div id="messageBox" class="msg">請上傳圖片或選擇圖庫範例後按「開始搜尋相似姿勢」。</div>
+      <div id="resultsGrid" class="grid"></div>
+    </section>
+  </main>
+  <script>
+    const statusBar = document.getElementById("statusBar");
+    const fileInput = document.getElementById("fileInput");
+    const sampleSelect = document.getElementById("sampleSelect");
+    const topKRange = document.getElementById("topKRange");
+    const topKVal = document.getElementById("topKVal");
+    const colsSelect = document.getElementById("colsSelect");
+    const searchBtn = document.getElementById("searchBtn");
+    const previewImg = document.getElementById("previewImg");
+    const previewHint = document.getElementById("previewHint");
+    const messageBox = document.getElementById("messageBox");
+    const resultsGrid = document.getElementById("resultsGrid");
+
+    topKRange.addEventListener("input", () => { topKVal.textContent = topKRange.value; });
+    colsSelect.addEventListener("change", () => { resultsGrid.style.setProperty("--cols", colsSelect.value); });
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      sampleSelect.value = "";
+      previewImg.src = URL.createObjectURL(file);
+      previewImg.style.display = "block";
+      previewHint.style.display = "none";
+    });
+    sampleSelect.addEventListener("change", () => {
+      const name = sampleSelect.value;
+      if (!name) return;
+      fileInput.value = "";
+      previewImg.src = `/images/${encodeURIComponent(name)}`;
+      previewImg.style.display = "block";
+      previewHint.style.display = "none";
+    });
+
+    async function init() {
+      try {
+        const st = await (await fetch("/api/status")).json();
+        topKRange.max = st.max_top_k || 42;
+        statusBar.textContent = `CSV：${st.features_rows} 列／可檢索骨架：${st.features_searchable ?? st.features_rows} 筆（${st.features_exists ? "已就緒" : "缺少"}）｜圖庫：${st.images_count} 張（${st.images_dir}）`;
+        const sp = await (await fetch("/api/samples?limit=120")).json();
+        for (const name of sp.samples || []) {
+          const opt = document.createElement("option");
+          opt.value = name; opt.textContent = name;
+          sampleSelect.appendChild(opt);
+        }
+      } catch { statusBar.textContent = "無法連線至後端狀態 API"; }
+    }
+
+    searchBtn.addEventListener("click", async () => {
+      const file = fileInput.files[0];
+      const sample = sampleSelect.value;
+      if (!file && !sample) {
+        messageBox.className = "msg err";
+        messageBox.textContent = "請先上傳圖片或選擇圖庫範例。";
+        return;
+      }
+      searchBtn.disabled = true;
+      messageBox.className = "msg";
+      messageBox.textContent = "正在抽取 3D 骨架並比對相似度...";
+      resultsGrid.innerHTML = "";
+      const fd = new FormData();
+      fd.append("top_k", topKRange.value);
+      if (file) fd.append("image", file); else fd.append("sample", sample);
+      try {
+        const data = await (await fetch("/api/search", { method: "POST", body: fd })).json();
+        if (!data.ok) {
+          messageBox.className = "msg err";
+          messageBox.textContent = data.error || "檢索失敗。";
+          return;
+        }
+        messageBox.className = "msg";
+         messageBox.textContent = `共找到 ${data.count} 筆相似姿勢（可檢索骨架 ${data.feature_bank_size} 筆，依混合距離由小到大排序）。`;
+        for (const item of data.results || []) {
+          const card = document.createElement("div"); card.className = "card";
+          const img = document.createElement("img"); img.src = `/images/${encodeURIComponent(item.filename)}`; img.alt = item.filename; img.loading = "lazy";
+          const meta = document.createElement("div"); meta.className = "meta";
+          const fn = document.createElement("span"); fn.className = "filename"; fn.textContent = `#${item.rank} ${item.filename}`;
+          meta.append(fn); card.append(img, meta); resultsGrid.appendChild(card);
+        }
+      } catch (err) {
+        messageBox.className = "msg err";
+        messageBox.textContent = `請求失敗：${err}`;
+      } finally { searchBtn.disabled = false; }
+    });
+    init();
+  </script>
+</body>
+</html>
