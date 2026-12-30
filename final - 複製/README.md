@@ -41,4 +41,4 @@ python -m streamlit run app.py
 
 ## Streamlit Community Cloud
 
-在 Streamlit Community Cloud 建立 app 時，選擇 Python 3.13、Main file path `final - 複製/app.py`；相依套件由同資料夾的 `requirements.txt` 安裝。雲端會使用倉庫內已公開授權的 `final-1/images` 作為圖庫。
+在 Streamlit Community Cloud 建立 app 時，選擇 Python 3.13、Main file path `pose_app/app.py`；相依套件由 `pose_app/requirements.txt` 安裝。部署版使用倉庫內已公開授權的 `final-1/images` 作為圖庫，以避免 Streamlit Cloud 解析含空格路徑時出錯。
