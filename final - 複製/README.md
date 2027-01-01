@@ -37,7 +37,7 @@ python -m pip install streamlit  # 若此環境尚未安裝 Streamlit
 python -m streamlit run app.py
 ```
 
-介面可上傳 JPG/PNG，或選取圖庫 JPG；圖庫依序使用 `student/images`、專案 `images`，以及倉庫中的 `final-1/images`。`app.py` 僅供本機／雲端介面使用，不會加入 PoseRank 的 `submission.zip`。
+介面只接受使用者上傳的 JPG/PNG，不提供圖庫測試圖片下拉選單；可切換查詢圖片的骨架節點疊圖，檢索結果仍以圖庫縮圖呈現。`app.py` 僅供本機／雲端介面使用，不會加入 PoseRank 的 `submission.zip`。
 
 ## Streamlit Community Cloud
 
