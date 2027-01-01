@@ -41,15 +41,6 @@ python -m streamlit run app.py
 
 介面支援 JPG、PNG、WebP 上傳、骨架節點開關、相似姿勢排名及距離分數。圖庫預設使用 `images`；若存在 `student/images`，則優先使用該資料夾。公開部署時若沒有 `learn/images`，會改用儲存庫內既有的 `final-1/images`，避免複製整份大型圖庫。
 
-原圖沒有姿勢名稱標註，因此未提供名稱時會顯示「名稱未標註」。若要替圖庫圖片加上姿勢名稱，複製 `pose_labels.example.csv` 為 `pose_labels.csv`，填入圖片檔名與名稱：
-
-```csv
-filename,pose_name
-example-image.jpg,單手上舉
-```
-
-`pose_labels.csv` 只供介面讀取，不會納入 `submission.zip`。
-
 ### 公開網址部署
 
 可將 `learn` 設為 Streamlit Community Cloud 的 App root directory，主程式設為 `app.py`，依賴檔為 `requirements.txt`，Python 版本為 3.12。部署前需將程式、模型、特徵表與獲准公開的圖庫放在可供部署服務讀取的位置；本機啟動的網址不會自動成為公開網址。公開部署時，任何訪客都能看到圖庫搜尋結果圖片。

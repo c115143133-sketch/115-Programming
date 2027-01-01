@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 from html import escape
 from io import BytesIO
 from pathlib import Path
@@ -31,7 +30,6 @@ IMAGE_DIR = next(
     ),
     BASE_DIR / "images",
 )
-LABELS_PATH = BASE_DIR / "pose_labels.csv"
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 MAX_IMAGE_SIDE = 2048
 
@@ -73,7 +71,6 @@ st.markdown(
       .result-heading h2 { margin:0; font-size:22px; letter-spacing:-.025em; }
       .result-count { border-radius:999px; background:#edf7f0; color:#39784f; padding:6px 10px; font-size:12px; font-weight:700; }
       .rank { color:#6b7a88; font-size:11px; font-weight:700; letter-spacing:.12em; }
-      .pose-name { margin:5px 0 3px; font-size:16px; font-weight:700; }
       .pose-file { overflow:hidden; color:#8a96a2; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
       .score-label { display:inline-block; margin-top:10px; border-radius:999px; background:#f0f3ff; color:#566ac4; padding:5px 9px; font-size:11px; font-weight:600; }
       .empty-state { border:1px dashed #d7ded9; border-radius:18px; background:rgba(255,255,255,.65); padding:30px 24px; color:#768394; line-height:1.8; }
@@ -92,22 +89,6 @@ st.markdown(
 def get_display_landmarker():
     """Share one lightweight detector for optional preview overlays."""
     return query._build_landmarker(query.RETRY_CONF)
-
-
-@st.cache_data(show_spinner=False)
-def load_pose_labels(modified_ns: int) -> dict[str, str]:
-    """Load optional filename,pose_name annotations maintained by the app owner."""
-    del modified_ns
-    if not LABELS_PATH.is_file():
-        return {}
-    labels: dict[str, str] = {}
-    with LABELS_PATH.open("r", encoding="utf-8-sig", newline="") as source:
-        for row in csv.DictReader(source):
-            filename = Path((row.get("filename") or "").strip()).name
-            pose_name = (row.get("pose_name") or "").strip()
-            if filename and pose_name:
-                labels[filename] = pose_name[:80]
-    return labels
 
 
 def prepare_image(upload: bytes) -> Image.Image:
@@ -295,7 +276,7 @@ with right:
     stored = st.session_state.get("pose_search_result")
     if not stored or stored.get("signature") != upload_signature:
         st.markdown(
-            '<div class="empty-state"><b style="color:#35443b">相似姿勢會在這裡出現。</b><br>上傳照片後按下「開始搜尋姿勢」，即可查看排名、姿勢名稱與相似度分數。分數越低，姿勢越接近。</div>',
+            '<div class="empty-state"><b style="color:#35443b">相似姿勢會在這裡出現。</b><br>上傳照片後按下「開始搜尋姿勢」，即可依排名查看相似圖片與距離分數。分數越低，姿勢越接近。</div>',
             unsafe_allow_html=True,
         )
     elif not stored["vector"]:
@@ -310,10 +291,6 @@ with right:
             f'<div class="result-heading"><h2>相似姿勢</h2><span class="result-count">{len(stored["matches"])} 個結果</span></div>',
             unsafe_allow_html=True,
         )
-        try:
-            labels = load_pose_labels(LABELS_PATH.stat().st_mtime_ns if LABELS_PATH.is_file() else 0)
-        except (OSError, csv.Error):
-            labels = {}
         for row_start in range(0, len(stored["matches"]), 3):
             result_columns = st.columns(3, gap="medium")
             for column_offset, (col, (filename, distance)) in enumerate(
@@ -327,9 +304,7 @@ with right:
                             st.image(str(image_path), width="stretch")
                         else:
                             st.markdown('<div class="empty-state">找不到對應的圖庫圖片</div>', unsafe_allow_html=True)
-                        pose_name = labels.get(filename, "名稱未標註")
                         st.markdown(f'<div class="rank">RANK　{rank:02d}</div>', unsafe_allow_html=True)
-                        st.markdown(f'<div class="pose-name">{escape(pose_name)}</div>', unsafe_allow_html=True)
                         st.markdown(f'<div class="pose-file">{escape(filename)}</div>', unsafe_allow_html=True)
                         st.markdown(f'<span class="score-label">距離分數　{distance:.4f}</span>', unsafe_allow_html=True)
 
