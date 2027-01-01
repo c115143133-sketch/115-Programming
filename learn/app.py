@@ -125,6 +125,9 @@ def draw_skeleton(image: Image.Image) -> tuple[Image.Image, bool]:
         y = int(np.clip(landmark.y, 0.0, 1.0) * height)
         points[index] = (x, y)
 
+    if sum(index in points for index in range(11, 33)) < 5:
+        return image.copy(), False
+
     overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
     line_width = max(2, round(min(width, height) / 190))
@@ -224,21 +227,24 @@ with left:
                 unsafe_allow_html=True,
             )
 
+        skeleton = None
+        if preview is not None:
+            skeleton = st.session_state.get("skeleton_preview")
+            if not skeleton or skeleton.get("signature") != upload_signature:
+                with st.spinner("正在檢查骨架…"):
+                    pose_preview, pose_visible = draw_skeleton(preview)
+                rendered = BytesIO()
+                pose_preview.save(rendered, format="JPEG", quality=92)
+                skeleton = {
+                    "signature": upload_signature,
+                    "image": rendered.getvalue(),
+                    "visible": pose_visible,
+                }
+                st.session_state["skeleton_preview"] = skeleton
+
         show_skeleton = st.toggle("顯示骨架節點", value=True, disabled=preview is None)
         if preview is not None:
             if show_skeleton:
-                skeleton = st.session_state.get("skeleton_preview")
-                if not skeleton or skeleton.get("signature") != upload_signature:
-                    with st.spinner("正在標記骨架…"):
-                        pose_preview, pose_visible = draw_skeleton(preview)
-                    rendered = BytesIO()
-                    pose_preview.save(rendered, format="JPEG", quality=92)
-                    skeleton = {
-                        "signature": upload_signature,
-                        "image": rendered.getvalue(),
-                        "visible": pose_visible,
-                    }
-                    st.session_state["skeleton_preview"] = skeleton
                 st.image(skeleton["image"], caption="骨架節點預覽", width="stretch")
                 if not skeleton["visible"]:
                     st.caption("尚未偵測到明顯骨架；試試正面、全身且光線較好的照片。")
@@ -254,8 +260,13 @@ with left:
         )
         if search_clicked and preview is not None:
             try:
-                with st.spinner("正在分析姿勢並比對圖庫…"):
-                    vector, matches = run_search(preview, top_k)
+                # query.get_pose retries image crops and may mistake scenery for a person.
+                # Only search after the full-image preview confirms a visible body skeleton.
+                if skeleton and skeleton["visible"]:
+                    with st.spinner("正在分析姿勢並比對圖庫…"):
+                        vector, matches = run_search(preview, top_k)
+                else:
+                    vector, matches = [], []
                 st.session_state["pose_search_result"] = {
                     "signature": upload_signature,
                     "vector": vector,
