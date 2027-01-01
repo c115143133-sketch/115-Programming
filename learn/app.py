@@ -258,17 +258,17 @@ with left:
                         "visible": pose_visible,
                     }
                     st.session_state["skeleton_preview"] = skeleton
-                st.image(skeleton["image"], caption="骨架節點預覽", use_container_width=True)
+                st.image(skeleton["image"], caption="骨架節點預覽", width="stretch")
                 if not skeleton["visible"]:
                     st.caption("尚未偵測到明顯骨架；試試正面、全身且光線較好的照片。")
             else:
-                st.image(preview, use_container_width=True)
+                st.image(preview, width="stretch")
 
         top_k = st.select_slider("顯示相似圖片", options=(6, 9, 12, 18, 24, 36), value=12)
         search_clicked = st.button(
             "✳　開始搜尋姿勢",
             type="primary",
-            use_container_width=True,
+            width="stretch",
             disabled=preview is None or len(raw_upload or b"") > MAX_UPLOAD_BYTES,
         )
         if search_clicked and preview is not None:
@@ -324,7 +324,7 @@ with right:
                 with col:
                     with st.container(border=True):
                         if image_path:
-                            st.image(str(image_path), use_container_width=True)
+                            st.image(str(image_path), width="stretch")
                         else:
                             st.markdown('<div class="empty-state">找不到對應的圖庫圖片</div>', unsafe_allow_html=True)
                         pose_name = labels.get(filename, "名稱未標註")
