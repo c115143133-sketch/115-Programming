@@ -251,7 +251,24 @@ with left:
             else:
                 st.image(preview, width="stretch")
 
-        top_k = st.select_slider("顯示相似圖片", options=(6, 9, 12, 18, 24, 36), value=12)
+        st.markdown(
+            '<div class="section-title" style="font-size:16px;margin-top:18px">查詢設定</div>',
+            unsafe_allow_html=True,
+        )
+        top_k = st.slider(
+            "Top-K 筆數",
+            min_value=1,
+            max_value=query.TOP_K,
+            value=min(12, query.TOP_K),
+            help="搜尋並顯示前幾筆相似姿勢。",
+        )
+        columns_per_row = st.slider(
+            "每列結果張數",
+            min_value=1,
+            max_value=6,
+            value=3,
+            help="調整結果圖片每列顯示幾張。",
+        )
         search_clicked = st.button(
             "✳　開始搜尋姿勢",
             type="primary",
@@ -302,10 +319,10 @@ with right:
             f'<div class="result-heading"><h2>相似姿勢</h2><span class="result-count">{len(stored["matches"])} 個結果</span></div>',
             unsafe_allow_html=True,
         )
-        for row_start in range(0, len(stored["matches"]), 3):
-            result_columns = st.columns(3, gap="medium")
+        for row_start in range(0, len(stored["matches"]), columns_per_row):
+            result_columns = st.columns(columns_per_row, gap="medium")
             for column_offset, (col, (filename, distance)) in enumerate(
-                zip(result_columns, stored["matches"][row_start:row_start + 3])
+                zip(result_columns, stored["matches"][row_start:row_start + columns_per_row])
             ):
                 rank = row_start + column_offset + 1
                 image_path = safe_result_image(filename)
