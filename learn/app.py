@@ -281,7 +281,7 @@ with right:
         )
     elif not stored["vector"]:
         st.markdown(
-            '<div class="empty-state"><b style="color:#35443b">這張照片沒有偵測到清楚的人體姿勢。</b><br>請嘗試人物完整入鏡、肢體沒有被遮住的照片，再重新搜尋。</div>',
+            '<div class="empty-state"><b style="color:#35443b">未偵測到明顯骨架，試試正面、全身且光線較好的照片。</b></div>',
             unsafe_allow_html=True,
         )
     elif not stored["matches"]:
