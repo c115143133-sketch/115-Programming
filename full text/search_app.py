@@ -207,6 +207,7 @@ with upload_col:
                 "選擇或拖曳圖片到這裡",
                 type=["jpg", "jpeg", "png", "webp"],
                 help="建議使用人物清楚、完整入鏡的圖片。",
+                max_upload_size=20,
             )
             submitted = st.form_submit_button(
                 "開始搜尋相似姿勢",
